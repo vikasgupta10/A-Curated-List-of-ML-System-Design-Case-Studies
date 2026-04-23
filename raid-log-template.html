@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAID Log Template</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .slide {
+      width: 1280px;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: linear-gradient(135deg, #1a237e 0%, #283593 60%, #3949ab 100%);
+      color: #fff;
+      padding: 20px 32px 16px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .header-left h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .header-left p {
+      font-size: 12px;
+      opacity: 0.78;
+      margin-top: 3px;
+    }
+
+    .header-badges {
+      display: flex;
+      gap: 8px;
+    }
+
+    .badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+    .badge-r { background: #ef5350; color: #fff; }
+    .badge-a { background: #ffa726; color: #fff; }
+    .badge-i { background: #ab47bc; color: #fff; }
+    .badge-d { background: #29b6f6; color: #fff; }
+
+    /* ── Legend row ── */
+    .legend {
+      background: #e8eaf6;
+      padding: 8px 32px;
+      display: flex;
+      gap: 20px;
+      font-size: 11px;
+      color: #3949ab;
+      font-weight: 600;
+      border-bottom: 2px solid #c5cae9;
+    }
+
+    .legend span { display: flex; align-items: center; gap: 5px; }
+    .legend .dot {
+      width: 10px; height: 10px; border-radius: 50%; display: inline-block;
+    }
+
+    /* ── Table ── */
+    .table-wrap { overflow-x: auto; padding: 0 0 16px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    thead tr {
+      background: #283593;
+      color: #fff;
+    }
+
+    thead th {
+      padding: 10px 12px;
+      text-align: left;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      border-right: 1px solid rgba(255,255,255,0.15);
+    }
+
+    thead th:last-child { border-right: none; }
+
+    /* Column widths */
+    th:nth-child(1) { width: 52px;  text-align: center; }
+    th:nth-child(2) { width: 88px; }
+    th:nth-child(3) { width: 280px; }
+    th:nth-child(4) { width: 108px; }
+    th:nth-child(5) { width: 80px;  text-align: center; }
+    th:nth-child(6) { width: 90px;  text-align: center; }
+    th:nth-child(7) /* Mitigation */ { }
+
+    tbody tr { border-bottom: 1px solid #e0e0e0; }
+    tbody tr:nth-child(even) { background: #f5f5f5; }
+    tbody tr:hover { background: #e8eaf6; transition: background 0.15s; }
+
+    td {
+      padding: 8px 12px;
+      vertical-align: top;
+      color: #212121;
+      line-height: 1.45;
+    }
+
+    td:nth-child(1) { text-align: center; font-weight: 700; color: #5c6bc0; }
+    td:nth-child(5) { text-align: center; }
+    td:nth-child(6) { text-align: center; }
+
+    /* Type pills */
+    .type-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .type-r { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+    .type-a { background: #fff8e1; color: #e65100; border: 1px solid #ffcc80; }
+    .type-i { background: #f3e5f5; color: #6a1b9a; border: 1px solid #ce93d8; }
+    .type-d { background: #e1f5fe; color: #01579b; border: 1px solid #81d4fa; }
+
+    /* Priority pills */
+    .pri {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pri-high   { background: #ffcdd2; color: #b71c1c; }
+    .pri-med    { background: #fff9c4; color: #f57f17; }
+    .pri-low    { background: #c8e6c9; color: #1b5e20; }
+
+    /* Status pills */
+    .status {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .status-open    { background: #fce4ec; color: #880e4f; }
+    .status-progress { background: #e3f2fd; color: #0d47a1; }
+    .status-closed  { background: #e8f5e9; color: #1b5e20; }
+    .status-monitor { background: #f3e5f5; color: #4a148c; }
+
+    /* ── Footer ── */
+    .footer {
+      background: #e8eaf6;
+      padding: 8px 32px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #5c6bc0;
+      border-top: 2px solid #c5cae9;
+    }
+  </style>
+</head>
+<body>
+<div class="slide">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <h1>RAID Log &mdash; ML Platform Modernisation</h1>
+      <p>Project: Recommendation Engine v3 &nbsp;|&nbsp; Owner: Data &amp; ML Engineering &nbsp;|&nbsp; Last Updated: 23 Apr 2026</p>
+    </div>
+    <div class="header-badges">
+      <span class="badge badge-r">R &nbsp;Risk</span>
+      <span class="badge badge-a">A &nbsp;Assumption</span>
+      <span class="badge badge-i">I &nbsp;Issue</span>
+      <span class="badge badge-d">D &nbsp;Dependency</span>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <span><span class="dot" style="background:#b71c1c"></span> High Priority</span>
+    <span><span class="dot" style="background:#f57f17"></span> Medium Priority</span>
+    <span><span class="dot" style="background:#1b5e20"></span> Low Priority</span>
+    <span style="margin-left:auto; font-weight:400; color:#5c6bc0;">15 items &nbsp;&bull;&nbsp; 7 columns</span>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Owner</th>
+          <th>Status</th>
+          <th>Priority</th>
+          <th>Mitigation / Action / Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <!-- Row 1 -->
+        <tr>
+          <td>01</td>
+          <td><span class="type-pill type-r">Risk</span></td>
+          <td>Training data pipeline may not scale to 10× data volume during peak season, causing model staleness.</td>
+          <td>Alice Chen</td>
+          <td><span class="status status-progress">In Progress</span></td>
+          <td><span class="pri pri-high">High</span></td>
+          <td>Migrate batch jobs to Spark on Kubernetes; spike scheduled for Sprint 4. Benchmark by 30 Apr.</td>
+        </tr>
+
+        <!-- Row 2 -->
+        <tr>
+          <td>02</td>
+          <td><span class="type-pill type-a">Assumption</span></td>
+          <td>Feature store latency will remain under 20 ms P99 in production, supporting real-time inference SLA.</td>
+          <td>Bob Patel</td>
+          <td><span class="status status-monitor">Monitor</span></td>
+          <td><span class="pri pri-med">Medium</span></td>
+          <td>Load-test with 5 k RPS synthetic traffic in staging. Revisit if latency exceeds 15 ms P95.</td>
+        </tr>
+
+        <!-- Row 3 -->
+        <tr>
+          <td>03</td>
+          <td><span class="type-pill type-i">Issue</span></td>
+          <td>GPU quota on cloud provider capped at 8× A100 nodes, blocking parallel hyper-parameter search.</td>
+          <td>Carol Lee</td>
+          <td><span class="status status-open">Open</span></td>
+          <td><span class="pri pri-high">High</span></td>
+          <td>Submitted quota increase request (ticket #CP-4421). Workaround: run on preemptible nodes until approved.</td>
+        </tr>
+
+        <!-- Row 4 -->
+        <tr>
+          <td>04</td>
+          <td><span class="type-pill type-d">Dependency</span></td>
+          <td>Data warehouse team must deliver new user-event schema v2 before feature engineering can begin.</td>
+          <td>David Kim</td>
+          <td><span class="status status-progress">In Progress</span></td>
+          <td><span class="pri pri-high">High</span></td>
+          <td>Schema draft shared; review meeting on 28 Apr. Contract-test suite to be run on delivery.</td>
+        </tr>
+
+        <!-- Row 5 -->
+        <tr>
+          <td>05</td>
+          <td><span class="type-pill type-r">Risk</span></td>
+          <td>Model serving infrastructure upgrade may introduce breaking API changes affecting downstream teams.</td>
+          <td>Alice Chen</td>
+          <td><span class="status status-open">Open</span></td>
+          <td><span class="pri pri-med">Medium</span></td>
+          <td>Draft API versioning spec; run parallel deployment with canary traffic at 5 % for two weeks.</td>
+        </tr>
+
+        <!-- Row 6 -->
+        <tr>
+          <td>06</td>
+          <td><span class="type-pill type-a">Assumption</span></td>
+          <td>Existing labelled dataset (2 M rows) is representative enough to train without additional human annotation.</td>
+          <td>Eve Nguyen</td>
+          <td><span class="status status-closed">Closed</span></td>
+          <td><span class="pri pri-low">Low</span></td>
+          <td>Validated via offline A/B against human-rated holdout set. Precision gap < 1 %. No action needed.</td>
+        </tr>
+
+        <!-- Row 7 -->
+        <tr>
+          <td>07</td>
+          <td><span class="type-pill type-i">Issue</span></td>
+          <td>CI/CD pipeline fails intermittently when pulling large model artefacts (&gt; 2 GB) from artefact registry.</td>
+          <td>Frank Obi</td>
+          <td><span class="status status-progress">In Progress</span></td>
+          <td><span class="pri pri-med">Medium</span></td>
+          <td>Investigating checksum mismatch; team switching to lazy-loading pattern. Fix targeted for Sprint 5.</td>
+        </tr>
+
+        <!-- Row 8 -->
+        <tr>
+          <td>08</td>
+          <td><span class="type-pill type-d">Dependency</span></td>
+          <td>Security team must complete penetration test of inference API before production launch.</td>
+          <td>Grace Hart</td>
+          <td><span class="status status-open">Open</span></td>
+          <td><span class="pri pri-high">High</span></td>
+          <td>Pentest booked for 12–16 May. Staging environment access credentials to be shared by 5 May.</td>
+        </tr>
+
+        <!-- Row 9 -->
+        <tr>
+          <td>09</td>
+          <td><span class="type-pill type-r">Risk</span></td>
+          <td>Data drift in upstream clickstream events could silently degrade recommendation quality post-launch.</td>
+          <td>Bob Patel</td>
+          <td><span class="status status-monitor">Monitor</span></td>
+          <td><span class="pri pri-med">Medium</span></td>
+          <td>Enable Evidently AI drift monitor on top-20 features. Alert threshold set at PSI > 0.2.</td>
+        </tr>
+
+        <!-- Row 10 -->
+        <tr>
+          <td>10</td>
+          <td><span class="type-pill type-a">Assumption</span></td>
+          <td>Third-party embedding API (vendor X) will maintain 99.9 % uptime SLA with < 5 ms added latency.</td>
+          <td>Carol Lee</td>
+          <td><span class="status status-monitor">Monitor</span></td>
+          <td><span class="pri pri-low">Low</span></td>
+          <td>Circuit breaker pattern implemented. Fallback to locally cached embeddings if vendor SLA breached.</td>
+        </tr>
+
+        <!-- Row 11 -->
+        <tr>
+          <td>11</td>
+          <td><span class="type-pill type-i">Issue</span></td>
+          <td>Model explainability report generation takes 40 min, exceeding the 15-min stakeholder SLA for ad-hoc queries.</td>
+          <td>Eve Nguyen</td>
+          <td><span class="status status-open">Open</span></td>
+          <td><span class="pri pri-high">High</span></td>
+          <td>Profile SHAP computation bottleneck; evaluate approximate SHAP (TreeExplainer fast-mode) as interim fix.</td>
+        </tr>
+
+        <!-- Row 12 -->
+        <tr>
+          <td>12</td>
+          <td><span class="type-pill type-d">Dependency</span></td>
+          <td>A/B testing platform must support multi-armed bandit allocation to enable online learning experiment.</td>
+          <td>David Kim</td>
+          <td><span class="status status-closed">Closed</span></td>
+          <td><span class="pri pri-med">Medium</span></td>
+          <td>Platform team confirmed MAB support in v2.4 (released 10 Apr). Integration test passed. No blockers.</td>
+        </tr>
+
+        <!-- Row 13 -->
+        <tr>
+          <td>13</td>
+          <td><span class="type-pill type-r">Risk</span></td>
+          <td>Key ML engineer (sole owner of feature pipeline) leaving in Q3 creates a knowledge concentration risk.</td>
+          <td>Grace Hart</td>
+          <td><span class="status status-progress">In Progress</span></td>
+          <td><span class="pri pri-high">High</span></td>
+          <td>Pair programming sessions scheduled; runbook and architecture diagrams to be completed by 15 May.</td>
+        </tr>
+
+        <!-- Row 14 -->
+        <tr>
+          <td>14</td>
+          <td><span class="type-pill type-a">Assumption</span></td>
+          <td>Regulatory compliance team will approve synthetic data usage for model training by end of Q2.</td>
+          <td>Frank Obi</td>
+          <td><span class="status status-open">Open</span></td>
+          <td><span class="pri pri-med">Medium</span></td>
+          <td>Legal review in progress. If not approved, fall back to privacy-preserving federated learning approach.</td>
+        </tr>
+
+        <!-- Row 15 -->
+        <tr>
+          <td>15</td>
+          <td><span class="type-pill type-d">Dependency</span></td>
+          <td>Platform team must provision Redis cluster for low-latency candidate pre-computation cache before load test.</td>
+          <td>Alice Chen</td>
+          <td><span class="status status-progress">In Progress</span></td>
+          <td><span class="pri pri-low">Low</span></td>
+          <td>Redis 7.2 cluster creation in IaC PR #312; estimated merge and deploy by 2 May. Load test on 6 May.</td>
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <span>ML System Design &mdash; RAID Log Template &nbsp;|&nbsp; v1.0</span>
+    <span>R = Risk &nbsp;&bull;&nbsp; A = Assumption &nbsp;&bull;&nbsp; I = Issue &nbsp;&bull;&nbsp; D = Dependency</span>
+    <span>Confidential &mdash; Internal Use Only</span>
+  </div>
+
+</div>
+</body>
+</html>
